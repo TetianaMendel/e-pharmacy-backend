@@ -1,10 +1,11 @@
-
 import { Store } from '../models/store.js';
 import { Pharmacy } from '../models/pharmacy.js';
 import { getStoreStatus } from '../utils/getStoreStatus.js';
 
 export const getNearestStores = async (_req, res) => {
-  const stores = await Store.find().lean();
+  const stores = await Store.aggregate([
+    { $sample: { size: 6 } },
+  ]);
 
   const now = new Date();
 
