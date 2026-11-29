@@ -11,6 +11,11 @@ const reviewSchema = new Schema({
     required: true,
     trim: true,
   },
+  photo: {
+    type: String,
+    required: true,
+    trim: true,
+  },
 });
 
 export const Review = model('Review', reviewSchema);
