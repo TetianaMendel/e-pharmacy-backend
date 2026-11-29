@@ -18,7 +18,14 @@ export const getNearestStores = async (_req, res) => {
 };
 
 export const getStores = async (_req, res) => {
-  const stores = await Pharmacy.find();
+  const stores = await Pharmacy.find().lean();
 
-  res.status(200).json(stores);
+  const now = new Date();
+
+  const storesWithStatus = stores.map((store) => ({
+    ...store,
+    status: getStoreStatus(store.workingHours, now),
+  }));
+
+  res.status(200).json(storesWithStatus);
 };

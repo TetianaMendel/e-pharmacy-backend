@@ -1,4 +1,5 @@
 import { model, Schema } from 'mongoose';
+import { workingHours } from './schemas/workingHours.js';
 
 const pharmacySchema = new Schema({
   name: {
@@ -26,6 +27,7 @@ const pharmacySchema = new Schema({
     min: 0,
     max: 5,
   },
+  workingHours,
 });
 
 export const Pharmacy = model('Pharmacy', pharmacySchema);
