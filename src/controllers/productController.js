@@ -6,23 +6,55 @@ export const getProducts = async (req, res, next) => {
   try {
     const { search, category, discount } = req.query;
 
-    const page = Math.max(1, Number(req.query.page) || 1);
+    const pageParam = req.query.page ?? '1';
+
+    if (
+      typeof pageParam !== 'string' ||
+      !/^\d+$/.test(pageParam) ||
+      !Number.isSafeInteger(Number(pageParam)) ||
+      Number(pageParam) < 1
+    ) {
+      throw createHttpError(400, 'Page must be a positive integer');
+    }
+
+    const page = Number(pageParam);
     const limit = 12;
     const skip = (page - 1) * limit;
 
-    const filter = {};
-
-    if (search) {
-      filter.name = {
-        $regex: String(search)
-          .trim()
-          .replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
-        $options: 'i',
-      };
+    if (!Number.isSafeInteger(skip)) {
+      throw createHttpError(400, 'Page number is too large');
     }
 
-    if (category) {
-      filter.category = category;
+    const filter = {};
+
+    if (search !== undefined) {
+      if (typeof search !== 'string') {
+        throw createHttpError(400, 'Search must be a string');
+      }
+
+      const searchValue = search.trim();
+
+      if (searchValue) {
+        filter.name = {
+          $regex: searchValue.replace(
+            /[.*+?^${}()|[\]\\]/g,
+            '\\$&'
+          ),
+          $options: 'i',
+        };
+      }
+    }
+
+    if (category !== undefined) {
+      if (typeof category !== 'string') {
+        throw createHttpError(400, 'Category must be a string');
+      }
+
+      const categoryValue = category.trim();
+
+      if (categoryValue) {
+        filter.category = categoryValue;
+      }
     }
 
     if (discount !== undefined) {
@@ -55,6 +87,20 @@ export const getProducts = async (req, res, next) => {
       perPage: limit,
       totalPages: Math.ceil(total / limit),
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getCategories = async (_req, res, next) => {
+  try {
+    const categories = await Product.distinct('category');
+
+    const sortedCategories = categories.sort((a, b) =>
+      a.localeCompare(b)
+    );
+
+    res.status(200).json(sortedCategories);
   } catch (error) {
     next(error);
   }
