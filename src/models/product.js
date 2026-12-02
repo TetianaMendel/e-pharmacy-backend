@@ -38,6 +38,21 @@ const productSchema = new Schema({
     required: true,
     trim: true,
   },
+  description: {
+    type: String,
+    trim: true,
+    default: '',
+  },
+  usage: {
+    type: String,
+    trim: true,
+    default: '',
+  },
+  precautions: {
+    type: String,
+    trim: true,
+    default: '',
+  },
 });
 
 export const Product = model('Product', productSchema);
